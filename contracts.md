@@ -68,6 +68,20 @@ Không dùng `0` để thay cho dữ liệu thiếu/lỗi. pH không có đơn v
 
 **Người thống nhất:** Quân và Hùng; Khoa kiểm tra đường truyền và cấp nguồn servo. Website chỉ tạo yêu cầu; backend kiểm tra quyền, lưu lệnh và chuyển tới thiết bị. ESP32 là nơi quyết định cuối cùng dựa trên cảm biến và trạng thái thực tế.
 
+### Tóm tắt các quy ước
+
+| Hạng mục | Quy ước cần đảm bảo |
+| --- | --- |
+| **Định danh lệnh** | Mỗi lệnh có `command_id` duy nhất. Yêu cầu từ website có `idempotency_key` để tránh tạo lệnh trùng khi người dùng bấm nhiều lần hoặc gửi lại yêu cầu. |
+| **Loại và nguồn lệnh** | Dùng `type: "feed_once"`; `source` cho biết lệnh đến từ `manual` hay `schedule`. |
+| **Thông tin lệnh** | Lệnh chứa `device_id`, `tank_id`, `created_at` và `expires_at` để xác định thiết bị, bể và thời hạn thực hiện. |
+| **Trạng thái** | ESP32 phản hồi `accepted`, `blocked`, `completed`, `failed`, `expired` hoặc `duplicate`; kèm `reason` khi cần. Backend lưu tiến trình để website hiển thị. |
+| **Ý nghĩa xác nhận** | `accepted` chỉ có nghĩa ESP32 đã nhận để xử lý. `completed` nghĩa chu trình servo hoàn tất, không xác nhận thức ăn thực sự đã rơi. |
+| **Chống chạy trùng** | ESP32 thực hiện tối đa một chu trình cho mỗi `command_id`, kể cả khi nhận lại lệnh hoặc khởi động lại; cần thống nhất cách lưu ID bền vững. |
+| **Hết hạn và mất kết nối** | ESP32 không chạy lệnh hết hạn; khi kết nối lại không phát lại lệnh đã hết hạn. |
+| **Điều kiện an toàn** | Trước khi chạy servo, kiểm tra mẫu nhiệt độ hợp lệ, không cũ quá 2 giây và nằm trong khoảng 24–28 °C (bao gồm hai đầu). Không đạt thì trả `blocked`, không phát xung servo. |
+| **Thông số cần chốt** | Khẩu phần, thời gian servo, góc đóng/mở, giới hạn tần suất cho ăn, hành vi sau reset và giao thức truyền lệnh HTTPS polling hay MQTT over TLS. |
+
 `POST /api/v1/tanks/{tank_id}/feed-commands` (người dùng → backend):
 
 ```json
