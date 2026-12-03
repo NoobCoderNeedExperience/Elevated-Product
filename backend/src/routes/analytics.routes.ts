@@ -18,6 +18,7 @@ export function createAnalyticsRouter(
   controller: AnalyticsController,
   requireUserAuth: RequestHandler,
   tankRepo: TankRepository,
+  requirePrivilegedUserAuth: RequestHandler = requireUserAuth,
 ): Router {
   const router = Router();
   const requireViewer = requireTankRole(tankRepo, ['admin', 'viewer']);
@@ -37,7 +38,7 @@ export function createAnalyticsRouter(
     '/:tank_id/analytics/aggregates/recompute',
     userRateLimiter,
     validateParams(tankIdParamSchema),
-    requireUserAuth,
+    requirePrivilegedUserAuth,
     requireAdmin,
     validateQuery(analyticsQuerySchema),
     controller.recomputeAggregates,
@@ -56,7 +57,7 @@ export function createAnalyticsRouter(
     '/:tank_id/calibrations',
     userRateLimiter,
     validateParams(tankIdParamSchema),
-    requireUserAuth,
+    requirePrivilegedUserAuth,
     requireAdmin,
     validateBody(calibrationInputSchema, 'INVALID_CALIBRATION'),
     controller.postCalibration,

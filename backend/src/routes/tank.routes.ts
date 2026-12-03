@@ -21,6 +21,7 @@ export function createTankRouter(
   feedingController: FeedingController,
   requireUserAuth: RequestHandler,
   tankRepo: TankRepository,
+  requirePrivilegedUserAuth: RequestHandler = requireUserAuth,
 ): Router {
   const router = Router();
   const requireViewer = requireTankRole(tankRepo, ['admin', 'viewer']);
@@ -68,7 +69,7 @@ export function createTankRouter(
     '/:tank_id/feed-commands',
     userRateLimiter,
     validateParams(tankIdParamSchema),
-    requireUserAuth,
+    requirePrivilegedUserAuth,
     requireAdmin,
     validateBody(createFeedCommandSchema, 'INVALID_FEED_COMMAND'),
     feedingController.createCommand,
@@ -96,7 +97,7 @@ export function createTankRouter(
     '/:tank_id/feeding-schedule',
     userRateLimiter,
     validateParams(tankIdParamSchema),
-    requireUserAuth,
+    requirePrivilegedUserAuth,
     requireAdmin,
     validateBody(feedingScheduleSchema, 'INVALID_SCHEDULE'),
     feedingController.putSchedule,

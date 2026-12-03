@@ -43,11 +43,14 @@ Calculated from [docs/backend-checklist.md](file:///Users/quanmapne/Elevated-Pro
 |---|---|---|---|
 | Typecheck | `cd backend && npm run typecheck` | PASS | `tsc --noEmit` exited 0 |
 | Lint | `cd backend && npm run lint` | PASS | `eslint src scripts tests` exited 0 |
-| Existing Unit & In-Memory Tests | `cd backend && npm test` | PASS | 9 test files, 54 tests passed (0 failed, 0 skipped) |
-| Emulator Auth, Rules, RTDB, Concurrency & HTTP E2E | `cd backend && npm run test:emulator` | PASS | 5 test files, 8 tests passed (3 Security Rules, 1 Auth, 2 RTDB, 1 Concurrency, 1 E2E) |
+| Existing Unit & In-Memory Tests | `cd backend && npm test` | PASS | 10 test files, 58 tests passed (0 failed, 0 skipped; includes 4 new security regression tests) |
+| Emulator Auth, Rules, RTDB, Concurrency & HTTP E2E | `cd backend && npm run test:emulator` | PASS | 5 test files, 9 tests passed (3 Security Rules, 2 Auth including token revocation & disabled-user enforcement, 2 RTDB, 1 Concurrency, 1 E2E) |
 | Seed Script (Emulator) | `npm run seed` via `firebase emulators:exec` | PASS | Exited 0; seeded `tank-01`, `tank-02`, `dev-01`, `dev-02`, users, readings, commands, schedules, calibrations |
 | Build | `cd backend && npm run build` | PASS | `tsc -p tsconfig.json` exited 0 |
-| Full Verification (run twice) | `cd backend && npm run verify:full` | PASS | Exited 0 (62/62 total tests passed) |
+| Full Verification | `cd backend && npm run verify:full` | PASS | Exited 0 (67/67 total tests passed) |
+| Production Dependency Audit | `cd backend && npm audit --omit=dev` | PASS | 0 vulnerabilities |
+| Full Dependency Audit (Dev + Prod) | `cd backend && npm audit` | 20 dev-only advisories | 14 moderate, 6 high — all in transitive devDependencies (`firebase-tools`, `firebase`/`@firebase/rules-unit-testing`, `nodemon`); 0 production exposure |
+| Secret Scanning (Git History) | `gitleaks git --log-opts="--all" --redact` | PASS | 13 commits scanned (~958.76 KB), 0 leaks found |
 
 ---
 
@@ -73,6 +76,10 @@ Calculated from [docs/backend-checklist.md](file:///Users/quanmapne/Elevated-Pro
 
 ## E. Technical Decisions & Limitations
 
+- **Production device authentication hardening (`device-auth.middleware.ts`)**: `DEVICE_API_KEY` fallback authentication is explicitly disabled when `NODE_ENV=production`. Production devices must be registered in RTDB (`devices/<device_id>`) with an individual `token_hash` and `revoked: false`. Revoked devices are rejected with `403 DEVICE_REVOKED` before any fallback check.
+- **Firebase ID token revocation (`user-auth.middleware.ts`)**: Privileged write operations (`POST /feed-commands`, `PUT /feeding-schedule`, `POST /calibrations`, `POST /analytics/aggregates/recompute`) use `verifyIdToken(token, true)` (`TOKEN_REVOKED` / `USER_DISABLED` -> `401`). Read endpoints retain local JWT signature/expiry verification (`verifyIdToken(token)`) to avoid adding a Firebase Auth network round-trip on high-frequency dashboard polling and to preserve read availability during transient Firebase Auth metadata lookup latency.
+- **Dev-only dependency advisories**: `npm audit --omit=dev` reports **0** vulnerabilities. The 20 dev-only advisories (14 moderate, 6 high) are in transitive dependencies of `firebase-tools@15.38.0` (`tar`, `@opentelemetry/core`, `glob`, `minimatch`, `uuid`), `@firebase/rules-unit-testing@6.0.0` / `firebase@13.4.0` (`@grpc/grpc-js`), and `nodemon@3.1.14` (`minimatch`). All are already at their latest non-breaking versions; `npm audit fix --force` was intentionally not run to preserve Firebase Emulator compatibility.
+- **CI security check**: `.github/workflows/backend-ci.yml` includes a `secret-scan` job running Gitleaks (`--redact`) across Git history and the working tree without requiring production credentials or performing deployments.
 - **60s future `measured_at` tolerance**: Implementation decision (not in `contracts.md`) to allow minor NTP drift while preventing grossly future timestamps from locking `latest`.
 - **Hardware & Production boundaries**: Physical ESP32 safety gate (`24–28 °C`, `<= 2s` sample age, 5-min cooldown, servo actuation) must be validated by Hùng & Khoa on real hardware. Remote GitHub Actions CI was updated locally and has not been run remotely because changes were not pushed.
 
@@ -93,4 +100,4 @@ npm run verify:full
 ## G. Final Git Status
 
 - Branch: `feature/backend-api` (no commits pushed, no remote deployments).
-- Key modified/added files: `firebase.json`, `firebase.rules.json`, `.github/workflows/backend-ci.yml`, `backend/package.json`, `backend/vitest.config.mts`, `backend/vitest.emulator.config.mts`, `backend/src/utils/rtdb.ts`, `backend/src/repositories/feeding.repository.ts`, `backend/src/repositories/reading.repository.ts`, `backend/tests/emulator/*`, `docs/backend-checklist.md`, `docs/backend-completion-report.md`, `backend/README.md`.
+- Key modified/added files: `firebase.json`, `firebase.rules.json`, `.github/workflows/backend-ci.yml`, `backend/package.json`, `backend/vitest.config.mts`, `backend/vitest.emulator.config.mts`, `backend/src/app.ts`, `backend/src/config/firebase.ts`, `backend/src/middleware/device-auth.middleware.ts`, `backend/src/middleware/user-auth.middleware.ts`, `backend/src/routes/tank.routes.ts`, `backend/src/routes/analytics.routes.ts`, `backend/src/utils/rtdb.ts`, `backend/src/repositories/feeding.repository.ts`, `backend/src/repositories/reading.repository.ts`, `backend/tests/helpers/in-memory-firebase.ts`, `backend/tests/integration/security-hardening.test.ts`, `backend/tests/emulator/*`, `docs/backend-checklist.md`, `docs/backend-completion-report.md`, `backend/README.md`.

@@ -43,7 +43,7 @@ export interface DecodedIdToken {
 }
 
 export interface AuthVerifier {
-  verifyIdToken(token: string): Promise<DecodedIdToken>;
+  verifyIdToken(token: string, checkRevoked?: boolean): Promise<DecodedIdToken>;
 }
 
 export interface FirebaseServices {

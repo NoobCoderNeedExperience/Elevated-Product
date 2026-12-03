@@ -92,6 +92,9 @@ export function createApp({ env, firebase, clock = systemClock }: AppDependencie
 
   // Middleware
   const requireUserAuth = createUserAuthMiddleware(firebase.auth);
+  const requirePrivilegedUserAuth = createUserAuthMiddleware(firebase.auth, {
+    checkRevoked: true,
+  });
   const requireDeviceAuth = createDeviceAuthMiddleware(deviceRepo, env);
 
   // Controllers
@@ -108,11 +111,22 @@ export function createApp({ env, firebase, clock = systemClock }: AppDependencie
   app.use('/api/v1/devices', createDeviceRouter(deviceController, requireDeviceAuth));
   app.use(
     '/api/v1/tanks',
-    createTankRouter(tankController, feedingController, requireUserAuth, tankRepo),
+    createTankRouter(
+      tankController,
+      feedingController,
+      requireUserAuth,
+      tankRepo,
+      requirePrivilegedUserAuth,
+    ),
   );
   app.use(
     '/api/v1/tanks',
-    createAnalyticsRouter(analyticsController, requireUserAuth, tankRepo),
+    createAnalyticsRouter(
+      analyticsController,
+      requireUserAuth,
+      tankRepo,
+      requirePrivilegedUserAuth,
+    ),
   );
 
   // 404 handler

@@ -260,17 +260,41 @@ export class InMemoryRtdb implements RtdbDatabase {
 
 export class MockAuthVerifier implements AuthVerifier {
   private readonly tokens = new Map<string, DecodedIdToken>();
+  private readonly revokedUids = new Set<string>();
+  private readonly disabledUids = new Set<string>();
+  public lastCheckRevokedArgs: Array<boolean | undefined> = [];
 
   registerToken(token: string, user: DecodedIdToken): void {
     this.tokens.set(token, user);
   }
 
-  async verifyIdToken(token: string): Promise<DecodedIdToken> {
+  revokeUser(uid: string): void {
+    this.revokedUids.add(uid);
+  }
+
+  disableUser(uid: string): void {
+    this.disabledUids.add(uid);
+  }
+
+  async verifyIdToken(token: string, checkRevoked?: boolean): Promise<DecodedIdToken> {
+    this.lastCheckRevokedArgs.push(checkRevoked);
     const user = this.tokens.get(token);
     if (!user) {
       const err = new Error('Invalid token') as Error & { code: string };
       err.code = 'auth/invalid-id-token';
       throw err;
+    }
+    if (checkRevoked) {
+      if (this.disabledUids.has(user.uid)) {
+        const err = new Error('User account is disabled') as Error & { code: string };
+        err.code = 'auth/user-disabled';
+        throw err;
+      }
+      if (this.revokedUids.has(user.uid)) {
+        const err = new Error('ID token has been revoked') as Error & { code: string };
+        err.code = 'auth/id-token-revoked';
+        throw err;
+      }
     }
     return user;
   }

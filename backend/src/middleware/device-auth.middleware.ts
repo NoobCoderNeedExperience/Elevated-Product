@@ -26,26 +26,28 @@ export function createDeviceAuthMiddleware(deviceRepo: DeviceRepository, env: Ap
 
       // 1. Check RTDB device registry (per-device hashed token)
       const deviceRecord = await deviceRepo.findById(paramDeviceId);
-      if (deviceRecord && deviceRecord.token_hash) {
+      if (deviceRecord) {
         if (deviceRecord.revoked) {
           next(new ApiError(403, 'DEVICE_REVOKED', 'Device credentials have been revoked'));
           return;
         }
-        const suppliedHash = sha256Hex(suppliedToken);
-        if (!timingSafeEqualStr(suppliedHash, deviceRecord.token_hash)) {
-          next(new ApiError(401, 'UNAUTHORIZED_DEVICE', 'Invalid device credentials'));
+        if (deviceRecord.token_hash) {
+          const suppliedHash = sha256Hex(suppliedToken);
+          if (!timingSafeEqualStr(suppliedHash, deviceRecord.token_hash)) {
+            next(new ApiError(401, 'UNAUTHORIZED_DEVICE', 'Invalid device credentials'));
+            return;
+          }
+          req.deviceAuth = {
+            deviceId: deviceRecord.device_id,
+            tankId: deviceRecord.tank_id,
+          };
+          next();
           return;
         }
-        req.deviceAuth = {
-          deviceId: deviceRecord.device_id,
-          tankId: deviceRecord.tank_id,
-        };
-        next();
-        return;
       }
 
-      // 2. Fallback to single-device env configuration for local development
-      if (env.deviceApiKey && env.deviceId && env.tankId) {
+      // 2. Fallback to single-device env configuration only in non-production environments
+      if (env.nodeEnv !== 'production' && env.deviceApiKey && env.deviceId && env.tankId) {
         if (!timingSafeEqualStr(suppliedToken, env.deviceApiKey)) {
           next(new ApiError(401, 'UNAUTHORIZED_DEVICE', 'Invalid device credentials'));
           return;

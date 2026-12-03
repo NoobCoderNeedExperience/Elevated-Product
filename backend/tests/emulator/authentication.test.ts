@@ -1,3 +1,4 @@
+import { getAuth } from 'firebase-admin/auth';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app';
 import { sha256Hex } from '../../src/utils/rtdb';
@@ -149,6 +150,85 @@ describe('Emulator — Real Firebase Authentication & Authorization', () => {
         },
       );
       expect(devRevoked.status).toBe(403);
+    } finally {
+      await server.close();
+    }
+  });
+
+  it('rejects revoked tokens and disabled users on privileged write operations in Auth Emulator', async () => {
+    const env = getEmulatorEnv();
+    const firebase = getEmulatorFirebase();
+    const app = createApp({ env, firebase });
+    const server = await startTestServer(app);
+
+    try {
+      const adminUser = await createEmulatorUserAndToken({
+        uid: 'emu-revoke-admin',
+        email: 'revoke-admin@example.com',
+      });
+      const disabledUser = await createEmulatorUserAndToken({
+        uid: 'emu-disabled-admin',
+        email: 'disabled-admin@example.com',
+      });
+
+      await firebase.db.ref('tank_members/tank-01/emu-revoke-admin').set({ role: 'admin' });
+      await firebase.db.ref('tank_members/tank-01/emu-disabled-admin').set({ role: 'admin' });
+      await firebase.db.ref('devices/dev-01').set({
+        device_id: 'dev-01',
+        tank_id: 'tank-01',
+        token_hash: sha256Hex('emu-dev-01-secret'),
+        revoked: false,
+      });
+
+      // Valid before revocation
+      const beforeRevoke = await fetch(`${server.baseUrl}/api/v1/tanks/tank-01/feed-commands`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${adminUser.idToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ idempotency_key: 'emu-before-revoke', source: 'manual' }),
+      });
+      expect(beforeRevoke.status).toBe(202);
+
+      // Advance >1s so tokensValidAfterTime is strictly greater than token auth_time (second precision)
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+      await getAuth().revokeRefreshTokens('emu-revoke-admin');
+
+      const afterRevoke = await fetch(`${server.baseUrl}/api/v1/tanks/tank-01/feed-commands`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${adminUser.idToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ idempotency_key: 'emu-after-revoke', source: 'manual' }),
+      });
+      expect(afterRevoke.status).toBe(401);
+      const afterRevokeBody = (await afterRevoke.json()) as { error: { code: string } };
+      expect(afterRevokeBody.error.code).toBe('TOKEN_REVOKED');
+
+      // Disabled user rejected on schedule modification
+      await getAuth().updateUser('emu-disabled-admin', { disabled: true });
+      const disabledSchedule = await fetch(
+        `${server.baseUrl}/api/v1/tanks/tank-01/feeding-schedule`,
+        {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${disabledUser.idToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            schedule_id: 's1',
+            enabled: true,
+            timezone: 'Asia/Ho_Chi_Minh',
+            days_of_week: [1],
+            times: ['08:00'],
+          }),
+        },
+      );
+      expect(disabledSchedule.status).toBe(401);
+      const disabledBody = (await disabledSchedule.json()) as { error: { code: string } };
+      expect(disabledBody.error.code).toBe('USER_DISABLED');
     } finally {
       await server.close();
     }
