@@ -122,7 +122,19 @@ ESP32 chỉ thực hiện mỗi `command_id` tối đa một chu trình; lưu ID
 | `GET /api/v1/tanks/{tank_id}/feeding-schedule` | Lịch hiện hành, múi giờ, trạng thái bật/tắt |
 | `PUT /api/v1/tanks/{tank_id}/feeding-schedule` | Cập nhật lịch sau khi backend kiểm tra quyền và dữ liệu |
 
-Website hiển thị °C, pH, giờ đo, độ tươi và trạng thái kết nối. Với mẫu lỗi/cũ, hiển thị `Không có dữ liệu hợp lệ` hoặc `Dữ liệu cũ`, không giữ số cũ như số đo hiện tại. Sau khi bấm cho ăn, UI hiển thị `pending` → trạng thái xác nhận từ ESP32; HTTP `202` **không** có nghĩa cá đã được cho ăn. Lịch dùng múi giờ IANA được lưu rõ (ví dụ `Asia/Ho_Chi_Minh`); backend tạo một `command_id` cho mỗi sự kiện, xử lý sự kiện trùng một lần. Định dạng lịch (giờ cố định hay khoảng lặp) và quy tắc khi thiết bị offline cần chốt với Minh.
+### Quy ước giao diện và hành vi
+
+| Hạng mục | Quy ước đã chốt |
+| --- | --- |
+| Đọc dữ liệu mới nhất | Website lấy nhiệt độ, pH, thời điểm đo/nhận, trạng thái cảm biến và thiết bị từ backend; không gọi ESP32 trực tiếp. |
+| Tần suất cập nhật | Website polling endpoint `latest` mỗi **15 giây**, đồng bộ với tần suất gửi dữ liệu ở Contract 1. |
+| Gửi lệnh cho ăn | Gửi `idempotency_key` duy nhất cho mỗi thao tác, cùng `source: "manual"`; backend kiểm tra quyền và dữ liệu, chống tạo lệnh trùng. |
+| Trạng thái lệnh | Hiển thị `pending` rồi trạng thái ESP32 phản hồi: `accepted`, `blocked`, `completed`, `failed`, `expired` hoặc `duplicate`; kèm thời điểm và `reason` nếu có. `202` chỉ xác nhận backend đã nhận yêu cầu. |
+| Lịch sử | Hiển thị biểu đồ nhiệt độ, pH và lịch sử cho ăn; cho phép lọc khoảng thời gian và phân trang dữ liệu. |
+| Lịch cho ăn | Backend lưu và kích hoạt lịch, kể cả khi website đóng. Website tạo/sửa/tắt lịch qua API; mỗi sự kiện lịch tạo tối đa một command. Lịch ghi múi giờ IANA, ví dụ `Asia/Ho_Chi_Minh`. |
+| Lỗi và mất kết nối | Hiển thị `offline`, lỗi cảm biến, lỗi tải dữ liệu và thời điểm dữ liệu gần nhất. Dữ liệu cũ phải gắn nhãn `Dữ liệu cũ`, không trình bày như số đo hiện tại. |
+
+Với mẫu lỗi, website hiển thị `Không có dữ liệu hợp lệ`; với mẫu cũ hiển thị `Dữ liệu cũ` và thời điểm đo/nhận gần nhất. Backend cung cấp `is_stale` và `device_online` để giao diện hiển thị nhất quán. Nếu backend hoặc thiết bị offline, thao tác cho ăn/lịch không được báo thành công nếu chưa có xác nhận tương ứng.
 
 ## Contract 4 — Data Analytics (backend ↔ Hằng)
 
@@ -133,12 +145,17 @@ Website hiển thị °C, pH, giờ đo, độ tươi và trạng thái kết n�
 | `readings` | `tank_id`, `device_id`, `message_id`, `measured_at`, `received_at`, `uptime_ms`, `temperature_value`, `temperature_status`, `ph_value`, `ph_status`, `calibration_id` | °C và pH; `null` khi lỗi; giữ cả thời điểm đo và nhận. |
 | `feed_events` | `tank_id`, `command_id`, `source`, `created_at`, `expires_at`, `final_status`, `reason`, `reported_at` | Phân biệt yêu cầu, chu trình servo hoàn tất và thức ăn thực sự rơi (chưa đo). |
 
-Khóa duy nhất tương ứng `(device_id, message_id)` và `command_id`. Không nội suy dữ liệu thiếu mà không gắn cờ; loại `invalid`, `missing`, `stale`, `uncalibrated` khỏi thống kê số đo hợp lệ nhưng giữ trong đánh giá chất lượng. Dữ liệu gửi bù hoặc thiếu đồng bộ giờ phải được gắn cờ và không âm thầm sắp như thời gian đo chính xác. Hằng và Quân cần chốt định nghĩa `stale`, độ lệch hiệu chuẩn cho phép, khoảng tổng hợp (ví dụ 1 phút), múi giờ báo cáo và cách xuất dữ liệu (API hoặc CSV).
+Khóa duy nhất tương ứng `(device_id, message_id)` và `command_id`. Không nội suy dữ liệu thiếu mà không gắn cờ; loại `invalid`, `missing`, `stale`, `uncalibrated` khỏi thống kê số đo hợp lệ nhưng giữ trong đánh giá chất lượng. Dữ liệu gửi bù hoặc thiếu đồng bộ giờ phải được gắn cờ và không âm thầm sắp như thời gian đo chính xác.
 
-## Checklist chốt trước khi tích hợp
+### Quy ước chất lượng, tổng hợp và lưu trữ
 
-1. **Hùng/Khoa + Quân:** chân nối, mức điện áp, loại cảm biến pH/nhiệt độ, nguồn và servo; hiệu chuẩn và tiêu chí lỗi.
-2. **Hùng + Quân:** góc servo, thời lượng chu trình, giới hạn lặp, cách lưu ID lệnh qua reset.
-3. **Minh + Quân:** giao thức ESP32–backend (HTTPS polling hay MQTT/TLS), schema API, lịch và cách website báo lỗi/offline.
-4. **Hằng + Quân:** trường dữ liệu, cờ chất lượng, dung sai pH, timestamp và dữ liệu xuất phân tích.
-5. **Cả nhóm:** xác nhận ngưỡng nhiệt độ theo loài cá, thời gian hết hạn lệnh, quyền người dùng và kiểm thử đầu cuối trước vận hành.
+| Hạng mục | Quy ước đã chốt |
+| --- | --- |
+| `stale` | Một chỉ số nhiệt độ hoặc pH được đánh dấu `stale` nếu không có mẫu hợp lệ mới trong **30 giây** (bỏ lỡ hai chu kỳ gửi 15 giây). Đánh dấu riêng từng chỉ số. Giữ mẫu cũ trong lịch sử, nhưng không dùng làm số đo hiện tại hoặc trong thống kê số đo hợp lệ. |
+| Hiệu chuẩn pH | Sai lệch tối đa cho phép là **±0.1 pH** so với dung dịch chuẩn tại lần hiệu chuẩn. Nếu vượt ngưỡng, gắn cờ `uncalibrated` và loại số đo pH khỏi thống kê hợp lệ cho đến khi hiệu chuẩn lại. |
+| Khoảng tổng hợp | Tổng hợp số đo theo từng khoảng **1 phút**. |
+| Múi giờ báo cáo | Lưu thời gian chuẩn UTC; báo cáo và hiển thị theo `Asia/Ho_Chi_Minh`. |
+| Thời gian lưu | Lưu readings và feed events chi tiết trong **12 tháng**, sau đó xóa dữ liệu chi tiết. Có thể giữ thống kê tổng hợp theo ngày để xem xu hướng lâu dài. |
+| Xuất và truy cập | Backend cung cấp dữ liệu qua API có phân quyền theo bể; hỗ trợ xuất CSV khi cần phân tích. |
+
+Ngưỡng ±0.1 pH là tiêu chí chất lượng dữ liệu của dự án; cần được đối chiếu với độ chính xác thực tế của đầu dò và quy trình hiệu chuẩn.
