@@ -11,7 +11,13 @@
 
 ## Contract 1 — Sensor Data (ESP32 ↔ backend)
 
-**Người thống nhất:** Quân, Hùng và Khoa; Hằng kiểm tra phần chất lượng dữ liệu. ESP32 đọc cảm biến nhiệt độ và điện áp mạch pH, áp dụng hiệu chuẩn pH, rồi gửi telemetry. Chu kỳ đề xuất 1 giây cho nhiệt độ; chu kỳ pH cần kiểm tra theo cảm biến thực tế. Một bản tin có thể có một cảm biến lỗi mà cảm biến kia vẫn hợp lệ.
+**Người thống nhất:** Quân, Hùng và Khoa; Hằng kiểm tra phần chất lượng dữ liệu.
+
+| Hạng mục | Quy ước |
+| --- | --- |
+| Luồng dữ liệu | Cảm biến nhiệt độ và pH → ESP32 (áp dụng hiệu chuẩn pH) → backend |
+| Tần suất gửi | Một bản tin mỗi **15 giây** |
+| Trạng thái cảm biến | Mỗi cảm biến có trạng thái riêng; lỗi ở cảm biến này không làm mất số đo hợp lệ của cảm biến kia |
 
 `POST /api/v1/devices/{device_id}/readings`:
 
@@ -23,14 +29,40 @@
   "tank_id": "tank-01",
   "uptime_ms": 1042000,
   "measured_at": "2026-12-03T07:00:00Z",
-  "temperature": {"value": 26.2, "unit": "degC", "status": "valid"},
-  "ph": {"value": 7.1, "unit": "pH", "status": "valid", "calibration_id": "ph-cal-01"}
+  "temperature": {"value": 26.2, "unit": "degC", "status": "ok", "error_code": null},
+  "ph": {"value": null, "unit": "pH", "status": "error", "error_code": "READ_TIMEOUT", "calibration_id": "ph-cal-01"}
 }
 ```
 
-`status` thuộc `valid | invalid | missing | stale | uncalibrated`; `value` là số hữu hạn khi `valid`, ngược lại là `null`. pH không có đơn vị vật lý; `unit: "pH"` chỉ là nhãn hiển thị. Backend kiểm tra schema, ID thiết bị, quyền gắn bể và chống ghi trùng theo `(device_id, message_id)`; trả `201` cho bản tin mới, `200` cho bản tin lặp giống hệt, `400/401/403` khi không hợp lệ/không được phép. Bản tin lặp cùng ID nhưng khác nội dung bị từ chối `409`. Backend gắn `received_at` và không thay đổi dữ liệu đo gốc. Khi mất mạng, ESP32 có thể gửi lại bản tin cũ với cùng `message_id`; dữ liệu gửi bù phải hiển thị theo thời điểm đo, không coi là số đo hiện tại.
+**Quy ước trạng thái và giá trị**
 
-**Điều kiện tích hợp:** xác nhận model cảm biến, chân ESP32, mức điện áp ADC, công thức và dung dịch hiệu chuẩn pH, cách phát hiện đầu dò lỗi, chu kỳ đo, và đồng bộ giờ. Ngưỡng tươi của nhiệt độ cho quyết định cho ăn là **≤ 2 giây** theo yêu cầu đề xuất trong Lab 04; ESP32 phải tính tuổi mẫu bằng đồng hồ monotonic cục bộ.
+| `status` | Ý nghĩa | `value` | `error_code` |
+| --- | --- | --- | --- |
+| `ok` | Đọc và kiểm tra số đo thành công | Số hữu hạn | `null` |
+| `error` | Cảm biến có nhưng đọc hoặc kiểm tra thất bại | `null` | Mã lỗi cụ thể, ví dụ `READ_TIMEOUT`, `OUT_OF_RANGE`, `SENSOR_DISCONNECTED` |
+| `missing` | Cảm biến không được lắp hoặc chưa cấu hình | `null` | `SENSOR_NOT_CONFIGURED` (nếu áp dụng) |
+
+Không dùng `0` để thay cho dữ liệu thiếu/lỗi. pH không có đơn vị vật lý; `unit: "pH"` chỉ là nhãn hiển thị.
+
+**Quy ước API và đồng bộ**
+
+| Tình huống | Quy tắc |
+| --- | --- |
+| Bản tin mới hợp lệ | Backend trả `201` |
+| Gửi lại bản tin giống hệt | Dùng cùng `(device_id, message_id)`; backend trả `200` |
+| Cùng ID nhưng nội dung khác | Backend từ chối với `409` |
+| Sai schema hoặc không có quyền | Backend trả `400`, `401` hoặc `403` tương ứng |
+| Thời điểm nhận | Backend tự gắn `received_at`, không sửa dữ liệu đo gốc |
+| Mất mạng và gửi bù | ESP32 gửi lại cùng `message_id`; dữ liệu hiển thị theo thời điểm đo, không coi là số đo hiện tại |
+
+**Điều kiện tích hợp:**
+
+| Cần xác nhận | Ghi chú |
+| --- | --- |
+| Phần cứng | Model cảm biến, chân ESP32 và mức điện áp ADC |
+| Hiệu chuẩn pH | Công thức chuyển đổi và dung dịch hiệu chuẩn |
+| Phát hiện lỗi | Cách nhận biết đầu dò lỗi/ngắt kết nối |
+| Timestamp | Đồng bộ giờ; luôn gửi `measured_at` hoặc `uptime_ms` cùng trạng thái của từng cảm biến |
 
 ## Contract 2 — Device Command (backend ↔ ESP32)
 
