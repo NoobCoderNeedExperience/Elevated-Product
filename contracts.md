@@ -1,4 +1,4 @@
-# Smart Aquarium — interface contracts (draft v1)
+# Smart Aquarium — interface contracts
 
 Áp dụng cho hệ thống đo nhiệt độ nước, pH và cho cá ăn qua website. Kiến trúc mục tiêu: cảm biến → ESP32 → Wi‑Fi → backend → website; website gửi yêu cầu cho ăn tới backend rồi tới ESP32. ESP32 quyết định và điều khiển servo tại thiết bị. Tài liệu này là đề xuất để Quân thống nhất với Hùng, Khoa, Hằng và Minh; các giá trị phần cứng và ngưỡng sinh học cần xác nhận trước khi triển khai.
 
