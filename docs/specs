@@ -1,0 +1,510 @@
+# PLA: Material Selection and Validation
+
+## ELEVATED — Smart Aquaculture Water Quality Monitoring System
+
+- **Task Owner:** Khoa
+- **Specialization:** Materials & Mechanical Engineering
+- **Project Duration:** 7–20 December 2026
+- **Report Date:** 3 December 2026
+- **Related Tasks:** MAT-001, MAT-002, MAT-005
+- **Selected Material:** Polylactic Acid (PLA)
+
+---
+
+## 1. Executive Summary
+
+Polylactic Acid (PLA) is a suitable candidate for prototyping removable sensor holders and protective guards, particularly through 3D printing.
+
+However, unmodified PLA should not automatically be selected as the final material for permanently submerged or sun-exposed components due to several engineering concerns:
+
+- Hydrolytic degradation
+- Mechanical creep
+- Heat-induced deformation
+- Brittle fracture
+- Uncertain long-term water resistance
+
+The electronics enclosure should use a documented IP65-rated product with compatible seals and cable glands.
+
+The proposed 48-hour field test serves as an initial functional validation rather than definitive proof of long-term material durability.
+
+---
+
+## 2. Assigned Tasks
+
+| Task ID | Description | Deadline | Status |
+|---|---|---|---|
+| MAT-001 | Research and select corrosion-resistant materials | 08/12/2026 | Done |
+| MAT-002 | Design and fabricate protective sensor mounts | 10/12/2026 | To Do |
+| MAT-005 | Conduct a continuous 48-hour durability test | 18/12/2026 | To Do |
+
+### MAT-001: Material Selection
+
+Requirements:
+
+- Research corrosion-resistant materials.
+- Evaluate water resistance.
+- Assess outdoor thermal resistance.
+- Compare material costs.
+- Document material selection.
+
+Deliverable: `docs/materials_spec.md`
+
+### MAT-002: Mechanical Design
+
+Requirements:
+
+- Design protective mounts for the DS18B20 temperature sensor.
+- Design a protective holder for the pH probe.
+- Ensure mechanical stability.
+- Minimize accidental impact damage.
+- Allow convenient removal and maintenance.
+
+Deliverables:
+
+- CAD drawings
+- Physical prototype
+
+### MAT-005: Field Testing
+
+Requirements:
+
+- Conduct continuous testing for 48 hours.
+- Inspect waterproofing performance.
+- Evaluate material durability.
+- Check connectors and joints for corrosion.
+
+Deliverable: `docs/field_test_materials.md`
+
+Khoa also supports hardware procurement, sensor circuit integration and pH calibration.
+
+---
+
+## 3. General Information About PLA
+
+### 3.1. Definition
+
+Polylactic Acid (PLA), also known as polylactide, is a bio-based thermoplastic polyester commonly manufactured from fermented plant sugars.
+
+PLA is widely used in additive manufacturing because of its accessibility, dimensional accuracy and relatively straightforward processing.
+
+### 3.2. Raw Materials
+
+Common renewable feedstocks include:
+
+- Corn starch
+- Sugarcane
+- Other fermentable plant sugars
+
+### 3.3. Applications
+
+PLA is commonly used in:
+
+- Fused Deposition Modeling (FDM) 3D printing
+- Rapid prototyping
+- Rigid packaging
+- Biomedical applications
+- Customized mechanical components
+- Educational and engineering prototypes
+
+### 3.4. Material Characteristics
+
+PLA performance depends on:
+
+- Material grade
+- Manufacturing process
+- Printing parameters
+- Pigmentation and additives
+- Reinforcing materials
+- Annealing and post-processing
+
+PLA is generally electrically insulating and does not undergo metallic rusting.
+
+However, being bio-based does not necessarily mean that PLA is waterproof or readily biodegradable under aquarium conditions.
+
+---
+
+## 4. Relevant Material Properties
+
+| Property | Characteristics | Engineering Implication |
+|---|---|---|
+| Mechanical stiffness | Relatively high | Suitable for rigid sensor holders |
+| Impact resistance | Relatively limited | Thin components may crack |
+| Glass transition temperature | Approximately 55–65°C | Potential deformation at elevated temperatures |
+| Water resistance | Conditional | Requires validation for continuous immersion |
+| Corrosion resistance | Does not undergo metallic rusting | Advantage over ordinary steel |
+| Electrical conductivity | Generally insulating | Useful for isolating hardware |
+| Printability | High | Suitable for rapid prototyping |
+| UV resistance | Formulation-dependent | Outdoor exposure requires validation |
+| Biodegradability | Conditional | Generally requires controlled composting conditions |
+
+### 4.1. Mechanical Properties
+
+PLA possesses relatively high stiffness, allowing the production of dimensionally accurate brackets and protective structures.
+
+Nevertheless, standard PLA can be brittle, particularly around:
+
+- Screw holes
+- Thin walls
+- Snap-fit connections
+- Mechanical joints
+- Impact-prone areas
+
+### 4.2. Thermal Properties
+
+PLA typically has a glass transition temperature of approximately 55–65°C.
+
+Exposure to elevated temperatures, direct sunlight or sustained mechanical stress may cause:
+
+- Softening
+- Mechanical creep
+- Warping
+- Dimensional instability
+
+### 4.3. Water Resistance
+
+PLA can absorb moisture and undergo gradual hydrolysis.
+
+The degradation rate depends on:
+
+- Water temperature
+- Exposure duration
+- Material formulation
+- Environmental conditions
+- Manufacturing quality
+
+Continuous immersion must therefore be evaluated using physical test specimens.
+
+### 4.4. Manufacturing Properties
+
+PLA is highly compatible with desktop FDM 3D printers.
+
+However, printed components may contain:
+
+- Layer boundaries
+- Internal cavities
+- Surface irregularities
+- Microscopic gaps
+- Mechanically weak interfaces
+
+These characteristics may affect waterproofing and structural durability.
+
+### 4.5. Chemical Compatibility
+
+PLA generally tolerates ordinary freshwater exposure in the short term.
+
+However, compatibility should be evaluated against:
+
+- Aquarium pH conditions
+- Cleaning agents
+- Material additives
+- Sealants and coatings
+- Actual water chemistry
+
+---
+
+## 5. Advantages of PLA
+
+### 5.1. Low Manufacturing Cost
+
+PLA enables relatively inexpensive production of customized mechanical components without requiring specialized molds or machining.
+
+This is particularly beneficial during the prototyping stage of the ELEVATED project.
+
+### 5.2. High Design Flexibility
+
+3D printing allows PLA components to be customized according to the dimensions of the DS18B20 temperature sensor and pH probe.
+
+Potential applications include:
+
+- Sensor holders
+- Protective guards
+- Cable-routing clips
+- Removable brackets
+
+### 5.3. High Stiffness and Low Weight
+
+PLA provides sufficient rigidity for many lightweight mechanical applications.
+
+Its relatively low weight makes it convenient for removable brackets installed above the aquarium waterline.
+
+### 5.4. Resistance to Metallic Corrosion
+
+Unlike conventional metallic materials, PLA does not rust.
+
+Its electrically insulating properties can also help isolate hardware from conductive surfaces.
+
+### 5.5. Environmental Potential
+
+PLA can be manufactured from renewable biological resources.
+
+This potentially reduces dependence on fossil-based feedstocks.
+
+However, its overall environmental benefits depend on production methods, transportation, service life and end-of-life treatment.
+
+---
+
+## 6. Disadvantages of PLA
+
+### 6.1. Limited Impact Resistance
+
+Standard PLA is relatively brittle.
+
+Repeated assembly, disassembly or accidental impacts may cause cracks in thin walls and mechanical connections.
+
+### 6.2. Limited Heat Resistance
+
+PLA may soften or deform when exposed to elevated temperatures.
+
+This creates potential reliability concerns for outdoor installations and components exposed to direct sunlight.
+
+### 6.3. Long-Term Water Exposure
+
+Continuous water exposure may result in:
+
+- Moisture absorption
+- Hydrolytic degradation
+- Dimensional changes
+- Reduced mechanical performance
+
+A successful 48-hour test does not establish long-term durability.
+
+### 6.4. Uncertain Waterproofing Performance
+
+FDM-printed PLA components may contain microscopic gaps between printed layers.
+
+Therefore, a printed PLA enclosure should not automatically be considered waterproof or IP65-compliant.
+
+### 6.5. Environmental Degradation
+
+Long-term exposure to sunlight, microbial fouling and cleaning chemicals may affect material performance.
+
+The extent of degradation depends on the specific PLA formulation and operating environment.
+
+### 6.6. Conditional Biodegradability
+
+PLA generally requires suitable controlled industrial composting conditions for effective biodegradation.
+
+It should not be assumed that PLA will rapidly or safely biodegrade inside an aquarium or natural water body.
+
+---
+
+## 7. Comparison with Alternative Materials
+
+| Material | Advantages | Disadvantages | Recommended Application |
+|---|---|---|---|
+| PLA | Affordable prototyping, precise printing, high stiffness | Brittleness, heat sensitivity, uncertain long-term immersion performance | Prototype holders and above-water clips |
+| PETG | Good printability, ductility and moisture tolerance | Greater flexibility, grade-dependent thermal and UV resistance | Splash-exposed sensor holders |
+| ABS | Good toughness and mechanical durability | More demanding printing conditions and ventilation requirements | Protective mechanical structures |
+| ASA | Good outdoor and UV resistance | More demanding manufacturing conditions | Outdoor protective guards |
+| PVC / UPVC | Established aquatic plumbing applications and corrosion resistance | Compatibility depends on grade, fittings and adhesives | Aquatic tubing and structural supports |
+| Stainless Steel 316 | High strength and corrosion resistance | Higher cost and potential corrosion in chloride-rich environments | Suitable mechanical fasteners and brackets |
+| IP65 Enclosure with Gasket | Documented dust and water-jet protection | Performance depends on correctly assembled seals and cable glands | ESP32 electronics protection |
+
+### 7.1. Cost Evaluation
+
+The following factors should be recorded before final material approval:
+
+- Material purchase price
+- Material consumption per component
+- Manufacturing cost
+- Assembly cost
+- Maintenance cost
+- Replacement cost
+- Expected service life
+
+Actual supplier quotations are required to establish a quantitative cost comparison.
+
+---
+
+## 8. Proposed Mechanical Design
+
+### 8.1. DS18B20 Temperature Sensor Holder
+
+The holder should:
+
+- Securely support the stainless steel temperature probe.
+- Maintain appropriate contact between the probe and aquarium water.
+- Reduce accidental mechanical damage.
+- Allow convenient removal and maintenance.
+- Provide appropriate cable strain relief.
+
+### 8.2. pH Sensor Holder
+
+The holder should:
+
+- Secure the pH probe body.
+- Avoid obstructing the glass sensing tip.
+- Minimize accidental impacts.
+- Allow convenient removal for calibration.
+- Support routine cleaning and maintenance.
+
+### 8.3. Electronics Enclosure
+
+The ESP32 and electrical connectors should remain above the aquarium waterline inside a suitable rated enclosure.
+
+Recommended features include:
+
+- Documented IP65 rating
+- Compatible rubber gasket
+- Appropriate cable glands
+- Secure mounting
+- Accessible maintenance points
+
+A 3D-printed PLA enclosure should not be represented as IP65-certified without appropriate validation.
+
+IP65 provides protection against dust and water jets under specified conditions; it does not establish suitability for continuous immersion.
+
+---
+
+## 9. Proposed 48-Hour Material Validation
+
+### 9.1. Testing Objective
+
+Evaluate the initial mechanical durability and water-exposure performance of the proposed material under actual aquarium operating conditions.
+
+### 9.2. Pre-Test Documentation
+
+Record the following information:
+
+- Exact PLA grade
+- Printing parameters
+- Component dimensions
+- Wall thickness
+- Assembly method
+- Initial photographs
+- Initial physical condition
+- Water temperature
+- Ambient temperature
+
+### 9.3. Testing Procedure
+
+1. Document the initial condition of the test specimen.
+2. Evaluate the fitted specimen in the intended aquarium environment for 48 continuous hours.
+3. Conduct periodic visual inspections and photographic documentation.
+4. Inspect the component for cracks, deformation, movement and loosened connections.
+5. Inspect protected enclosure interfaces for water ingress.
+6. Inspect exposed metallic connectors and fasteners for corrosion.
+7. Compare critical component dimensions before and after testing.
+8. Evaluate whether the sensor remains secure and removable.
+9. Record all observations, environmental conditions and failures.
+10. Stop the test if leakage threatens electrical equipment.
+
+Electrical enclosure leak checks should be performed without energized electronics, under appropriate supervision.
+
+### 9.4. Acceptance Criteria
+
+| Criterion | Expected Result |
+|---|---|
+| Mechanical integrity | No visible cracking |
+| Dimensional stability | No excessive deformation affecting fit |
+| Sensor retention | Sensor remains securely positioned |
+| Water ingress | No observable ingress into protected components |
+| Connector corrosion | No observable corrosion |
+| Maintenance accessibility | Sensor remains removable |
+| Testing duration | 48 continuous hours |
+
+### 9.5. Test Result Template
+
+| Parameter | Initial Condition | Final Condition | Result |
+|---|---|---|---|
+| Component dimensions | Pending | Pending | Pending |
+| Surface condition | Pending | Pending | Pending |
+| Mechanical stability | Pending | Pending | Pending |
+| Sensor retention | Pending | Pending | Pending |
+| Water ingress | Pending | Pending | Pending |
+| Connector corrosion | Pending | Pending | Pending |
+| Maintenance accessibility | Pending | Pending | Pending |
+
+### 9.6. Testing Limitations
+
+A 48-hour test provides preliminary functional validation.
+
+It does not establish:
+
+- Long-term resistance to hydrolysis
+- Extended UV resistance
+- Long-term mechanical creep resistance
+- Permanent waterproofing performance
+- Long-term biological compatibility
+- Overall service life
+
+Additional extended-duration and repeatability testing is recommended before final deployment.
+
+---
+
+## 10. Final Recommendation
+
+PLA is recommended for the initial prototyping stage of the ELEVATED project because of its accessibility, relatively low manufacturing cost, stiffness and design flexibility.
+
+### Recommended Applications
+
+- Prototype sensor holders
+- Above-water mounting brackets
+- Cable-management clips
+- Removable protective structures
+- CAD design validation
+
+### Applications Requiring Further Validation
+
+- Permanently submerged components
+- Outdoor components exposed to direct sunlight
+- Load-bearing mechanical structures
+- Waterproof electronics enclosures
+
+PETG or corrosion-resistant PVC should be evaluated as alternatives for components requiring prolonged water exposure.
+
+A documented IP65-rated enclosure with compatible sealing accessories should be used to protect electronic components from splashes.
+
+The specific filament additives, coatings and sealants must be evaluated before claiming that the finished component is suitable for use in an aquarium.
+
+Final material approval should be based on experimental results rather than theoretical properties alone.
+
+---
+
+## 11. Task Progress
+
+- [x] MAT-001: Material research and preliminary selection
+- [x] PLA advantages and disadvantages analysis
+- [x] Qualitative comparison with alternative materials
+- [ ] Quantitative material cost comparison
+- [ ] MAT-002: CAD design
+- [ ] MAT-002: Physical prototype fabrication
+- [ ] MAT-005: 48-hour durability testing
+- [ ] Final material validation
+
+---
+
+## 12. References
+
+1. Farah, S., Anderson, D. G., & Langer, R. (2016).
+   Physical and mechanical properties of PLA, and their
+   functions in widespread applications — A comprehensive review.
+   Advanced Drug Delivery Reviews, 107, 367–392.
+   https://doi.org/10.1016/j.addr.2016.06.012
+
+2. Jamshidian, M., et al. (2010).
+   Poly-Lactic Acid: Production, Applications,
+   Nanocomposites, and Release Studies.
+   Comprehensive Reviews in Food Science and Food Safety,
+   9(5), 552–571.
+   https://doi.org/10.1111/j.1541-4337.2010.00126.x
+
+3. European Bioplastics.
+   Industrial composting and biodegradability guidance.
+   https://www.european-bioplastics.org/bioplastics/waste-management/composting/
+
+4. ELEVATED Project Task Assignment Spreadsheet.
+   Master Task Table, Milestones & BOM, Purchasing & Links.
+   https://docs.google.com/spreadsheets/d/1MOLqwKYEYtqzUct5HpEzOuI-ecpmH68XpwzyC5JxV1Y/edit
+
+---
+
+**Project:** ELEVATED
+
+**Author:** Khoa
+
+**Department:** Materials & Mechanical Engineering
+
+**Document Status:** Preliminary Material Research
+
+**Version:** 1.0
