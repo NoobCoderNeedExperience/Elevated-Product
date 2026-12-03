@@ -38,4 +38,4 @@ Elevated/
 
 ## Firebase security
 
-`firebase.rules.json` denies all client reads and writes by default. Add narrowly scoped rules only when the Firebase data model and authentication flow are implemented and reviewed. Never deploy permissive rules for a live project.
+`firebase.rules.json` denies writes from all Firebase clients. Only authenticated members of a tank can read its `latest`, `readings`, `feed_commands`, and `feeding_schedule` nodes; other paths are closed. The backend owns all writes through the Firebase Admin SDK, including membership at `tank_members/{tank_id}/{uid}: true`. It must verify user authorization for every `/api/v1` request before reading or writing data, since Admin SDK operations bypass database rules. The website and ESP32 use the backend API as described in `docs/contracts.md`; they do not need direct RTDB access. These read rules also protect data if a Firebase client is used later. Provision membership only on the trusted backend, and never place service account credentials in the frontend or firmware.

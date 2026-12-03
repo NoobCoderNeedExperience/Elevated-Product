@@ -1,6 +1,31 @@
 {
   "rules": {
     ".read": false,
-    ".write": false
+    ".write": false,
+    "tank_members": {
+      "$tank_id": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid"
+        }
+      }
+    },
+    "tanks": {
+      "$tank_id": {
+        "latest": {
+          ".read": "auth != null && root.child('tank_members').child($tank_id).child(auth.uid).val() === true"
+        },
+        "readings": {
+          ".read": "auth != null && root.child('tank_members').child($tank_id).child(auth.uid).val() === true",
+          ".indexOn": ["received_at"]
+        },
+        "feed_commands": {
+          ".read": "auth != null && root.child('tank_members').child($tank_id).child(auth.uid).val() === true",
+          ".indexOn": ["created_at"]
+        },
+        "feeding_schedule": {
+          ".read": "auth != null && root.child('tank_members').child($tank_id).child(auth.uid).val() === true"
+        }
+      }
+    }
   }
 }
