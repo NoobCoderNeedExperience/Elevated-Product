@@ -24,3 +24,9 @@ __pycache__/
 # OS/editor
 .DS_Store
 .idea/
+
+# backend
+.env
+.env.*
+.env.example
+backend/secrets/
