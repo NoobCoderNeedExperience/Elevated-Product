@@ -5,6 +5,9 @@ on:
     branches: [main, feature/backend-api]
     paths:
       - 'backend/**'
+      - 'frontend/**'
+      - 'firmware/**'
+      - '.gitignore'
       - 'firebase.json'
       - 'firebase.rules.json'
       - '.github/workflows/backend-ci.yml'
@@ -12,6 +15,9 @@ on:
     branches: [main]
     paths:
       - 'backend/**'
+      - 'frontend/**'
+      - 'firmware/**'
+      - '.gitignore'
       - 'firebase.json'
       - 'firebase.rules.json'
 

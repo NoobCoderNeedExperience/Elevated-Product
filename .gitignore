@@ -5,16 +5,50 @@
 .vscode/launch.json
 .vscode/ipch/
 
-# Frontend dependencies and builds
+# Dependencies and builds
 node_modules/
 dist/
 build/
 .next/
 
-# Local secrets and environment
-.env
-.env.*
-!.env.example
+# Environment files (any directory) — only the committed templates are allowed
+**/.env
+**/.env.*
+**/*.env
+!**/.env.example
+
+# Secrets and credentials (any directory)
+**/secrets/
+**/*firebase-adminsdk*.json
+**/*service-account*.json
+**/*serviceAccount*.json
+**/credentials*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+.npmrc
+firmware/include/secrets.h
+firmware/include/credentials.h
+
+# Local tool / assistant settings
+.claude/settings.local.json
+
+# Logs and emulator data
+*.log
+firebase-debug.log*
+firestore-debug.log*
+database-debug.log*
+ui-debug.log*
+emulator-data/
+firebase-export-*/
+
+# Test output
+test-results/
+playwright-report/
+coverage/
 
 # Python
 __pycache__/
@@ -24,10 +58,3 @@ __pycache__/
 # OS/editor
 .DS_Store
 .idea/
-
-# backend
-.env
-.env.*
-!.env.example
-backend/secrets/
-*-debug.log
