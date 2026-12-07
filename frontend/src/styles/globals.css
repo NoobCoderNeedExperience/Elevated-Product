@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./glass.css";
+@import "./motion.css";
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-system);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-system);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-system);
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+}
+
+.font-heading {
+  font-family: var(--font-system);
+}
+
+.font-body {
+  font-family: var(--font-system);
+}
+
+/* System tabular numbers for measurements, timestamps, and schedule times */
+.font-measurement {
+  font-family: var(--font-system);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Monospace strictly for technical command IDs, device IDs, and error codes */
+.font-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sensor-value {
+  font-family: var(--font-system);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.sensor-unit {
+  font-family: var(--font-system);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Semantic surface adaptation for Dark Mode */
+:root[data-theme='dark'] .bg-white:not([data-state]) {
+  background-color: var(--bg-surface);
+}
+:root[data-theme='dark'] .bg-white\/75 {
+  background-color: rgba(28, 28, 30, 0.78);
+}
+:root[data-theme='dark'] .bg-white\/60 {
+  background-color: rgba(28, 28, 30, 0.62);
+}
