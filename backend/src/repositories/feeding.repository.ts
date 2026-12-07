@@ -252,10 +252,16 @@ export class FeedingRepository {
     let commitTx: TransactionResult;
     try {
       await cmdRef.set(stripNulls({ ...command, published: false }));
+      // Never abort (return undefined) on a claim-token mismatch: RTDB evaluates
+      // the updater against the local view, which can hold another request's
+      // unconfirmed optimistic reservation. Aborting there decides ownership from
+      // data the server never accepted. Returning the current value unchanged is a
+      // no-op write that forces server verification; if the local view was wrong,
+      // the updater re-runs against the confirmed server value.
       commitTx = await runTransaction(idemRef, (currentData) => {
         const cur = currentData as Partial<IdempotencyReservation> | null;
         if (!cur || cur.claim_token !== claimToken) {
-          return undefined;
+          return currentData;
         }
         if (cur.state === 'committed') {
           return cur;
@@ -270,51 +276,33 @@ export class FeedingRepository {
       throw err;
     }
 
-    if (!commitTx.committed) {
-      let currentRes = commitTx.snapshot.val() as Partial<IdempotencyReservation> | null;
-      if (!currentRes || (currentRes.claim_token === claimToken && currentRes.state === 'reserved')) {
-        commitTx = await runTransaction(idemRef, (currentData) => {
-          const cur = currentData as Partial<IdempotencyReservation> | null;
-          if (!cur || cur.claim_token !== claimToken) {
-            return undefined;
-          }
-          if (cur.state === 'committed') {
-            return cur;
-          }
-          return {
-            ...cur,
-            state: 'committed',
-          };
-        });
-        currentRes = commitTx.snapshot.val() as Partial<IdempotencyReservation> | null;
-      }
-      if (commitTx.committed) {
-        await this.markCommandPublished(command.tank_id, command.command_id);
-        return { created: true, command };
-      }
-      if (currentRes?.state === 'committed' && currentRes.command_id === command.command_id) {
-        await this.markCommandPublished(command.tank_id, command.command_id);
-        return { created: false, command };
-      }
+    const currentRes = commitTx.snapshot.val() as Partial<IdempotencyReservation> | null;
+    const committedByUs =
+      commitTx.committed &&
+      currentRes?.claim_token === claimToken &&
+      currentRes.state === 'committed' &&
+      currentRes.command_id === command.command_id;
 
-      await this.deleteUnpublishedCommand(cmdRef);
-
-      if (currentRes?.state === 'committed') {
-        return this.resolveCommittedReservation(
-          command.tank_id,
-          currentRes.command_id,
-          payloadHash,
-        );
-      }
-      throw new ApiError(
-        409,
-        'IDEMPOTENCY_CONFLICT',
-        'Stale reservation was superseded by another request',
-      );
+    if (committedByUs) {
+      await this.markCommandPublished(command.tank_id, command.command_id);
+      return { created: true, command };
     }
 
-    await this.markCommandPublished(command.tank_id, command.command_id);
-    return { created: true, command };
+    await this.deleteUnpublishedCommand(cmdRef);
+
+    if (currentRes?.state === 'committed') {
+      return this.resolveCommittedReservation(
+        command.tank_id,
+        currentRes.command_id,
+        payloadHash,
+      );
+    }
+    // Another request holds the key (stale takeover); same payload, still in progress.
+    throw new ApiError(
+      409,
+      'IDEMPOTENCY_IN_FLIGHT',
+      'Idempotency key reservation is currently in-flight',
+    );
   }
 
   private async resolveExistingReservation(
