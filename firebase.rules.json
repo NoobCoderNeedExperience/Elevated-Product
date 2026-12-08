@@ -2,6 +2,26 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "devices": {
+      ".indexOn": ["tank_id"]
+    },
+    "feed_events": {
+      "$tank_id": {
+        "$command_id": {
+          ".indexOn": ["received_at"]
+        }
+      }
+    },
+    "feed_idempotency": {
+      "$tank_id": {
+        ".indexOn": ["created_at"]
+      }
+    },
+    "feeding_occurrences": {
+      "$tank_id": {
+        ".indexOn": ["claimed_at"]
+      }
+    },
     "tank_members": {
       "$tank_id": {
         "$uid": {
@@ -12,18 +32,18 @@
     "tanks": {
       "$tank_id": {
         "latest": {
-          ".read": "auth != null && root.child('tank_members').child($tank_id).child(auth.uid).val() === true"
+          ".read": "auth != null && (root.child('tank_members').child($tank_id).child(auth.uid).val() === true || root.child('tank_members').child($tank_id).child(auth.uid).val() === 'admin' || root.child('tank_members').child($tank_id).child(auth.uid).val() === 'viewer' || root.child('tank_members').child($tank_id).child(auth.uid).child('role').val() === 'admin' || root.child('tank_members').child($tank_id).child(auth.uid).child('role').val() === 'viewer')"
         },
         "readings": {
-          ".read": "auth != null && root.child('tank_members').child($tank_id).child(auth.uid).val() === true",
+          ".read": "auth != null && (root.child('tank_members').child($tank_id).child(auth.uid).val() === true || root.child('tank_members').child($tank_id).child(auth.uid).val() === 'admin' || root.child('tank_members').child($tank_id).child(auth.uid).val() === 'viewer' || root.child('tank_members').child($tank_id).child(auth.uid).child('role').val() === 'admin' || root.child('tank_members').child($tank_id).child(auth.uid).child('role').val() === 'viewer')",
           ".indexOn": ["received_at"]
         },
         "feed_commands": {
-          ".read": "auth != null && root.child('tank_members').child($tank_id).child(auth.uid).val() === true",
+          ".read": "auth != null && (root.child('tank_members').child($tank_id).child(auth.uid).val() === true || root.child('tank_members').child($tank_id).child(auth.uid).val() === 'admin' || root.child('tank_members').child($tank_id).child(auth.uid).val() === 'viewer' || root.child('tank_members').child($tank_id).child(auth.uid).child('role').val() === 'admin' || root.child('tank_members').child($tank_id).child(auth.uid).child('role').val() === 'viewer')",
           ".indexOn": ["created_at"]
         },
         "feeding_schedule": {
-          ".read": "auth != null && root.child('tank_members').child($tank_id).child(auth.uid).val() === true"
+          ".read": "auth != null && (root.child('tank_members').child($tank_id).child(auth.uid).val() === true || root.child('tank_members').child($tank_id).child(auth.uid).val() === 'admin' || root.child('tank_members').child($tank_id).child(auth.uid).val() === 'viewer' || root.child('tank_members').child($tank_id).child(auth.uid).child('role').val() === 'admin' || root.child('tank_members').child($tank_id).child(auth.uid).child('role').val() === 'viewer')"
         }
       }
     }

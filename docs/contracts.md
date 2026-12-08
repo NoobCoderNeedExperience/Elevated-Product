@@ -6,7 +6,7 @@
 
 - Mọi JSON dùng UTF-8, tên trường `snake_case`, thời gian UTC theo ISO 8601 (`2026-12-03T07:00:00Z`), ID là chuỗi duy nhất. API có tiền tố `/api/v1`.
 - `device_id` xác định ESP32; `tank_id` xác định bể. Backend ánh xạ thiết bị với bể và kiểm tra quyền truy cập. ESP32 xác thực với backend bằng credential riêng của thiết bị; người dùng xác thực với website/backend. Không đặt credential trong firmware công khai hay JSON telemetry.
-- Backend lưu `received_at` do server tạo; `measured_at` chỉ đáng tin khi đồng hồ ESP32 đã đồng bộ. Nếu chưa đồng bộ, gửi `uptime_ms`, đặt `measured_at: null`; backend không suy diễn thời gian đo chính xác từ đồng hồ thiết bị.
+- Backend lưu `received_at` do server tạo; `measured_at` chỉ đáng tin khi đồng hồ ESP32 đã đồng bộ. Nếu chưa đồng bộ, gửi `uptime_ms`, đặt `measured_at: null`; backend không suy diễn thời gian đo chính xác từ đồng hồ thiết bị. Backend cho phép sai lệch đồng hồ tương lai tối đa **60 giây** (`measured_at - received_at <= 60s`), từ chối nếu vượt quá (`400 INVALID_READING`), và không dùng `measured_at` tương lai để kéo dài độ tươi dữ liệu (`is_stale` vẫn tính không quá `received_at`).
 - Mỗi bản tin có `schema_version: 1`. Giá trị thiếu/không hợp lệ là `null` kèm `status`, không dùng `0` làm giá trị thay thế. HTTP qua TLS; ESP32 chỉ chấp nhận lệnh từ backend đã xác thực.
 
 ## Contract 1 — Sensor Data (ESP32 ↔ backend)
@@ -120,6 +120,7 @@ ESP32 chỉ thực hiện mỗi `command_id` tối đa một chu trình; ghi b�
 | `GET /api/v1/tanks/{tank_id}/readings?from=...&to=...&limit=...&cursor=...` | Dữ liệu lịch sử có phân trang, theo `received_at` tăng dần rồi `message_id` |
 | `POST /api/v1/tanks/{tank_id}/feed-commands` | Tạo một yêu cầu cho ăn; dùng `idempotency_key` để tránh nhấp lặp |
 | `GET /api/v1/tanks/{tank_id}/feed-commands/{command_id}` | Trạng thái và lý do bị chặn/thất bại |
+| `GET /api/v1/tanks/{tank_id}/feed-commands` | Lịch sử các lệnh cho ăn của bể (phân trang) |
 | `GET /api/v1/tanks/{tank_id}/feeding-schedule` | Lịch hiện hành, múi giờ, trạng thái bật/tắt |
 | `PUT /api/v1/tanks/{tank_id}/feeding-schedule` | Cập nhật lịch sau khi backend kiểm tra quyền và dữ liệu |
 
@@ -195,6 +196,6 @@ Khóa duy nhất tương ứng `(device_id, message_id)` và `command_id`. Khôn
 | Khoảng tổng hợp | Chia thời gian UTC thành các khoảng **1 phút** `[đầu phút, đầu phút kế tiếp)`. Mỗi chỉ số lưu `valid_count`, `error_count`, `missing_count`, `avg`, `min`, `max` riêng; không có mẫu hợp lệ thì ba giá trị thống kê là `null`. Mẫu chưa đồng bộ giờ hoặc gửi bù không được âm thầm gán vào phút đo hiện tại; phân loại riêng để kiểm tra trước khi tổng hợp theo thời gian đo. |
 | Múi giờ báo cáo | Lưu thời gian chuẩn UTC; báo cáo và hiển thị theo `Asia/Ho_Chi_Minh`. |
 | Thời gian lưu | Lưu readings và feed events chi tiết trong **12 tháng**, sau đó xóa dữ liệu chi tiết. Có thể giữ thống kê tổng hợp theo ngày để xem xu hướng lâu dài. |
-| Xuất và truy cập | Backend cung cấp dữ liệu qua API có phân quyền theo bể; hỗ trợ xuất CSV khi cần phân tích. |
+| Xuất và truy cập | Backend cung cấp dữ liệu qua API có phân quyền theo bể (`/analytics/aggregates`, `/analytics/readings`, `/analytics/feed-events`); hỗ trợ xuất JSON và CSV khi cần phân tích. |
 
 Ngưỡng ±0.1 pH là tiêu chí chất lượng dữ liệu của dự án; cần được đối chiếu với độ chính xác thực tế của đầu dò và quy trình hiệu chuẩn.

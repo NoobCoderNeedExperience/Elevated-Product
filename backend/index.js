@@ -1,3 +1,8 @@
+/**
+ * @deprecated Legacy CommonJS prototype. Use `npm run dev` (src/server.ts) or `npm run build && npm start` (dist/src/server.js).
+ */
+console.warn('[DEPRECATED] backend/index.js is a legacy prototype. Run `npm run dev` or `npm start` instead.');
+
 require('dotenv').config();
 
 const crypto = require('node:crypto');

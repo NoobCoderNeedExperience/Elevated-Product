@@ -1,3 +1,6 @@
+/**
+ * @deprecated Legacy CommonJS prototype. Active Firebase Admin initialization is in `src/config/firebase.ts`.
+ */
 const admin = require('firebase-admin/app');
 const { getDatabase } = require('firebase-admin/database');
 const { getAuth } = require('firebase-admin/auth');

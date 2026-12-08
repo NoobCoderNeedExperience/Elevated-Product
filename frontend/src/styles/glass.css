@@ -1,0 +1,86 @@
+/* Liquid Glass Material System (CSS Tier 1 + Opaque Tier 0 Fallbacks) */
+
+.glass-surface {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+.glass-surface--regular {
+  background-color: var(--glass-bg-regular);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+
+.glass-surface--clear {
+  background-color: var(--glass-bg-clear);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  backdrop-filter: blur(12px) saturate(135%);
+}
+
+.glass-surface--dark {
+  background-color: var(--glass-bg-dark);
+  color: var(--island-text);
+  border-color: var(--island-border);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  backdrop-filter: blur(26px) saturate(150%);
+}
+
+/* Tier 0: Opaque fallback when reduced transparency is requested or unsupported */
+.glass-surface--opaque {
+  background-color: var(--glass-bg-opaque);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-color: var(--border-default);
+}
+
+.glass-surface--opaque.glass-surface--dark {
+  background-color: var(--island-bg);
+  color: var(--island-text);
+  border-color: var(--island-border);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-surface--regular,
+  .glass-surface--clear,
+  .glass-surface--dark {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+:root[data-reduced-transparency='true'] .glass-surface--regular,
+:root[data-reduced-transparency='true'] .glass-surface--clear,
+:root[data-reduced-transparency='true'] .glass-surface--dark {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-surface--regular,
+  .glass-surface--clear {
+    background-color: var(--glass-bg-opaque);
+  }
+  .glass-surface--dark {
+    background-color: var(--island-bg);
+  }
+}
+
+/* Scroll edge effect band for floating toolbars & tab bars */
+.glass-scroll-edge-top {
+  mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
+}
+
+/* Superellipse-inspired smooth corners */
+.glass-shape-capsule {
+  border-radius: 9999px;
+}
+
+.glass-shape-superellipse {
+  border-radius: 22px;
+}
+
+.glass-shape-rounded {
+  border-radius: 14px;
+}
